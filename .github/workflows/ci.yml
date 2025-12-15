@@ -1,0 +1,30 @@
+name: CI Docker Node
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Build Docker images
+      run: docker compose build
+
+    - name: Run containers
+      run: docker compose up -d
+
+    - name: Esperar a que la app inicie
+      run: sleep 15
+
+    - name: Verificar que la app responde
+      run: curl http://localhost:3000
+
+    - name: Detener contenedores
+      run: docker compose down
