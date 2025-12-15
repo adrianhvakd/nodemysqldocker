@@ -2,16 +2,18 @@ const express = require('express');
 const mysql = require('mysql2');
 const path = require('path');
 const app = express();
-const port = 3000;
+
+const port = process.env.PORT || 3000;
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 const pool = mysql.createPool({
-  host: 'db',
-  user: 'usuario',
-  password: 'contrasena',
-  database: 'upds2025',
+  host: process.env.MYSQLHOST || 'db',
+  port: process.env.MYSQLPORT || 3306,
+  user: process.env.MYSQLUSER || 'usuario',
+  password: process.env.MYSQLPASSWORD || 'contrasena',
+  database: process.env.MYSQLDATABASE || 'upds2025',
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0
@@ -31,6 +33,33 @@ app.get('/', async (req, res) => {
   }
 });
 
-app.listen(port, () => {
-  console.log(`App escuchando en http://localhost:${port}`);
+app.get('/test-db', async (req, res) => {
+  try {
+    const [rows] = await promisePool.query('SELECT 1 + 1 AS result');
+    res.json({
+      success: true,
+      message: 'Conexión a MySQL exitosa',
+      config: {
+        host: process.env.MYSQLHOST || 'db',
+        port: process.env.MYSQLPORT || 3306,
+        database: process.env.MYSQLDATABASE || 'upds2025'
+      },
+      result: rows
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      error: err.message,
+      config: {
+        host: process.env.MYSQLHOST || 'db',
+        port: process.env.MYSQLPORT || 3306,
+        database: process.env.MYSQLDATABASE || 'upds2025'
+      }
+    });
+  }
+});
+
+app.listen(port, '0.0.0.0', () => {
+  console.log(`App escuchando en puerto ${port}`);
+  console.log(`Conectando a MySQL en: ${process.env.MYSQLHOST || 'db'}`);
 });
