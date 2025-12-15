@@ -1,0 +1,47 @@
+version: "3.8"
+
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: upds2025
+      MYSQL_USER: usuario
+      MYSQL_PASSWORD: contrasena
+    networks:
+      - mi_red
+    volumes:
+      - mysql_data:/var/lib/mysql
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+
+  web:
+    image: mi_node
+    networks:
+      - mi_red
+    ports:
+      - "3000:3000"
+    deploy:
+      replicas: 3
+
+  pma:
+    image: phpmyadmin/phpmyadmin
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: rootpassword
+    networks:
+      - mi_red
+    ports:
+      - "91:80"
+    deploy:
+      replicas: 1
+
+volumes:
+  mysql_data:
+
+networks:
+  mi_red:
+    driver: overlay
