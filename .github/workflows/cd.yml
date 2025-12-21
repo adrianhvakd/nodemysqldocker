@@ -1,30 +1,24 @@
-name: Deploy to Railway
+name: CI on Push
 
 on:
   push:
     branches:
-      - master
+      - main
 
 jobs:
-  deploy:
+  ci:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
-      - name: Set up Docker
-        uses: docker/setup-buildx-action@v2
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
-      - name: Login to Railway
-        env:
-          RAILWAY_API_KEY: ${{ secrets.RAILWAY_API_KEY }}
-        run: |
-          curl -sSL https://cli.railway.app/install.sh | sh
-          railway login --apiKey $RAILWAY_API_KEY
+      - name: Install dependencies
+        run: npm install
 
-      - name: Deploy Docker container to Railway
-        env:
-          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
-        run: |
-          railway up --detach --project $RAILWAY_PROJECT_ID
+      - name: Run tests
+        run: npm test
